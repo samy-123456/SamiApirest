@@ -1,0 +1,38 @@
+<h1>carta de Platillos</h1>
+
+@for (p of productos(); track p.id) {
+
+  <div class="producto">
+
+    <h3>{{ p.nombre }}</h3>
+
+    <p>$ {{ p.precio }}</p>
+
+  </div>
+
+} @empty {
+
+  <p>No hay productos todavía</p>
+
+}
+
+<button (click)="agregar()">
+
+  Agregar
+
+</button>
+<button (click)="Eliminar()">
+
+  Eliminar
+
+</button>
+
+<button (click)="Actualizar()">
+
+Actualizar
+
+</button>
+
+<button type="button" routerLink="/">Inicio</button>
+
+

@@ -1,0 +1,35 @@
+h1 {
+  text-align: center;
+  color: #d35400;
+}
+
+.producto {
+  background: #fff3e6;
+  width: 220px;
+  padding: 20px;
+  margin: 15px;
+  border-radius: 18px;
+  display: inline-block;
+  text-align: center;
+  box-shadow: 0 4px 8px #0002;
+}
+
+.producto h3 {
+  color: #713e25;
+}
+
+.producto p {
+  color: #e67e22;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+button {
+  background: #e67e22;
+  color: white;
+  padding: 11px 25px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+
+}

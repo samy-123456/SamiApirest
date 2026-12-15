@@ -35,6 +35,13 @@ public class CategoriaServicio(ICategoriaRepositorio repo)
         if (platos > 0)
             throw new InvalidOperationException(
                 $"La categoría {id} tiene {platos} platos. Muévelos o elimínalos primero.");   // 409
+                                                                                              
+        // ***********====se agrega contar productos========*********** 
+       // Regla de negocio: no se borra una categoría que tiene productos
+        var productos = await repo.ContarProductosAsync(id);
+        if (productos > 0)
+            throw new InvalidOperationException(
+                $"La categoría {id} tiene {productos} productos. Muévelos o elimínalos primero.");   // 409
 
         var filas = await repo.EliminarAsync(id);
         if (filas == 0)

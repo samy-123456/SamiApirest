@@ -19,6 +19,10 @@ namespace RestApi.Web;
         grupo.MapGet("/{id:int}/platos", (int id, PlatoServicio s) =>
         Respuestas.Manejar(async () => Results.Ok(await s.ObtenerPorCategoriaAsync(id))));
 
+        // La relación: todos los productos de una categoría
+        grupo.MapGet("/{id:int}/productos", (int id, ProductoServicio s) =>
+            Respuestas.Manejar(async () => Results.Ok(await s.ObtenerPorCategoriaAsync(id))));
+
         grupo.MapPost("/", (Categoria c, CategoriaServicio s) =>
              Respuestas.Manejar(async () =>
              {

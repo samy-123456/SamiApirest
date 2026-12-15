@@ -71,5 +71,20 @@ public class CategoriaRepositorio(IConfiguration config) : ICategoriaRepositorio
         cmd.Parameters.AddWithValue("@id", id);
         return Convert.ToInt32(await cmd.ExecuteScalarAsync());
     }
+
+    // se agrega el contar productos .
+
+    public async Task<int> ContarProductosAsync(int id)
+    {
+        await using var cn = new MySqlConnection(_cn);
+        await cn.OpenAsync();
+
+        await using var cmd = new MySqlCommand(
+            "SELECT COUNT(*) FROM Productos WHERE id_categoria = @id AND estado = 1", cn);
+
+        cmd.Parameters.AddWithValue("@id", id);
+
+        return Convert.ToInt32(await cmd.ExecuteScalarAsync());
+    }
 }
 

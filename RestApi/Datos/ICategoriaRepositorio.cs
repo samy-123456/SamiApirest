@@ -10,4 +10,5 @@ public interface ICategoriaRepositorio
     Task<int> ActualizarAsync(Categoria c);
     Task<int> EliminarAsync(int id);
     Task<int> ContarPlatosAsync(int id);
+    Task<int> ContarProductosAsync(int id);
 }

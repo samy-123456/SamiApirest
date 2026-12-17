@@ -71,11 +71,6 @@ public class CategoriaRepositorio(IConfiguration config) : ICategoriaRepositorio
         cmd.Parameters.AddWithValue("@id", id);
         return Convert.ToInt32(await cmd.ExecuteScalarAsync());
     }
-<<<<<<< Updated upstream
-
-=======
->>>>>>> Stashed changes
-    // se agrega el contar productos .
 
     public async Task<int> ContarProductosAsync(int id)
     {
@@ -89,9 +84,6 @@ public class CategoriaRepositorio(IConfiguration config) : ICategoriaRepositorio
 
         return Convert.ToInt32(await cmd.ExecuteScalarAsync());
     }
-<<<<<<< Updated upstream
-=======
 
->>>>>>> Stashed changes
 }
 

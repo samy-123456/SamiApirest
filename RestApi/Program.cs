@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using QRCoder;
+using RestApi.Configuracion;
 using RestApi.Datos;
 using RestApi.Entidades;
 using RestApi.Negocio;
@@ -11,6 +12,14 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 var cn = builder.Configuration
     .GetConnectionString("Restaurante");
+
+
+// CLOUDINARY
+builder.Services.Configure<CloudinarySettings>(
+    builder.Configuration.GetSection("Cloudinary"));
+
+builder.Services.AddSingleton<ImagenCloudinaryServicio>();
+
 // Plato Servicio
 builder.Services.AddScoped<IPlatoRepositorio, PlatoRepositorio>();
 builder.Services.AddScoped<PlatoServicio>();
@@ -26,16 +35,16 @@ builder.Services.AddScoped<UsuarioServicio>();
 // Pedido Servicio
 builder.Services.AddScoped<IPedidoRepositorio, PedidoRepositorio>();
 builder.Services.AddScoped<PedidoServicio>();
-// Pedido Servicio
+// Producto Servicio
 builder.Services.AddScoped<IProductoRepositorio, ProductoRepositorio>();
 builder.Services.AddScoped<ProductoServicio>();
 // JWT - Login
 builder.Services.AddScoped<TokenServicio>();
 builder.Services.AddScoped<AuthServicio>();
-// QR
+// QR (BASE DE DATOS)
 builder.Services.AddDbContext<RestauranteContext>(
     o => o.UseMySql(cn, ServerVersion.AutoDetect(cn)));
-// Creamos el builder para JWT
+// Creamos el builder para JWT (CONFIGURACIÓN JWT)
 var jwt = builder.Configuration.GetSection("Jwt");
 //Creamos servicio de autenticación y autorización
 builder.Services
@@ -60,6 +69,8 @@ builder.Services
             RoleClaimType = "role"
         };
     });
+
+// AUTORIZACIÓN
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("SoloAdmin",           // ya lo tienes
         p => p.RequireRole(Roles.Administrador))
@@ -72,6 +83,7 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy("Cocina",
         p => p.RequireRole(Roles.Cocina));
 
+// CORS - ANGULAR
 builder.Services.AddCors(o =>
 
   o.AddPolicy("Angular", p => p
@@ -82,6 +94,7 @@ builder.Services.AddCors(o =>
 
     .AllowAnyMethod()));
 
+//CONSTRUCCIÓN DE LA API
 var app = builder.Build();
 app.UseCors("Angular");
 // Configurar acceso 

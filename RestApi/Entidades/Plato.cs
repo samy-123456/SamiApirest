@@ -12,5 +12,9 @@
         public int CategoriaId { get; set; }
 
         public string Categoria { get; set; } = "";
+
+        //string? Imagen representa la URL que guardaremos en MySQL.
+        // URL de la imagen almacenada en Cloudinary
+        public string? Imagen { get; set; }
     }
 }

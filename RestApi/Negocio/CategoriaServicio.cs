@@ -43,10 +43,12 @@ public class CategoriaServicio(ICategoriaRepositorio repo)
             throw new InvalidOperationException(
                 $"La categoría {id} tiene {productos} productos. Muévelos o elimínalos primero.");   // 409
 
+
         var filas = await repo.EliminarAsync(id);
         if (filas == 0)
             throw new KeyNotFoundException($"No existe la categoría {id}.");   // 404
     }
+
     private static void Validar(Categoria c)
     {
         if (string.IsNullOrWhiteSpace(c.Nombre))

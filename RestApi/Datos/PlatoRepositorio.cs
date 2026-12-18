@@ -10,6 +10,7 @@ public class PlatoRepositorio(IConfiguration config)
     private readonly string _cn =
         config.GetConnectionString("Restaurante")!;
 
+    // Registrar plato
     public async Task<int> AgregarAsync(Plato p)
     {
         await using var cn = new MySqlConnection(_cn);
@@ -17,33 +18,26 @@ public class PlatoRepositorio(IConfiguration config)
 
         await using var cmd = new MySqlCommand(
             @"INSERT INTO Platos
-            (Nombre, Descripcion, Precio, CategoriaId, Imagen)
+            (Nombre, Descripcion, Precio, CategoriaId,
+             Imagen, Disponible)
             VALUES
-            (@nombre, @desc, @precio, @cat, @imagen)", cn);
+            (@nombre, @desc, @precio, @cat,
+             @imagen, @disponible)", cn);
 
         cmd.Parameters.AddWithValue("@nombre", p.Nombre);
         cmd.Parameters.AddWithValue("@desc", p.Descripcion);
         cmd.Parameters.AddWithValue("@precio", p.Precio);
         cmd.Parameters.AddWithValue("@cat", p.CategoriaId);
-
-        // ************** EXPLICACION DE LO IMPLEMENTADO 
-        // este código permite guardar la URL de la imagen en el registro correspondiente de la base de datos,
-        // en lugar de guardar la imagen directamente.
-        //- p.Imagen: contiene la URL que devuelve Cloudinary.
-        //@imagen: es el parámetro que se envía a la consulta SQL.
-        // DBNull.Value: significa que, si no hay imagen, se guarda un valor nulo(NULL).
-        // Utiliza el ID del producto para saber qué registro debe modificar.
-
         cmd.Parameters.AddWithValue(
-            "@imagen",
-            (object?)p.Imagen ?? DBNull.Value);
+            "@imagen", (object?)p.Imagen ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@disponible", 1);
 
         await cmd.ExecuteNonQueryAsync();
 
         return (int)cmd.LastInsertedId;
     }
 
-
+    // Actualizar plato
     public async Task<int> ActualizarAsync(Plato p)
     {
         await using var cn = new MySqlConnection(_cn);
@@ -63,13 +57,13 @@ public class PlatoRepositorio(IConfiguration config)
         cmd.Parameters.AddWithValue("@precio", p.Precio);
         cmd.Parameters.AddWithValue("@cat", p.CategoriaId);
         cmd.Parameters.AddWithValue(
-            "@imagen",
-            (object?)p.Imagen ?? DBNull.Value);
+            "@imagen", (object?)p.Imagen ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@id", p.Id);
 
         return await cmd.ExecuteNonQueryAsync();
     }
 
+    // Eliminar plato (borrado lógico)
     public async Task<int> EliminarAsync(int id)
     {
         await using var cn = new MySqlConnection(_cn);
@@ -91,17 +85,20 @@ public class PlatoRepositorio(IConfiguration config)
         FROM Platos p
         INNER JOIN Categorias c ON c.Id=p.CategoriaId";
 
+    // Consultar todos los platos disponibles
     public Task<List<Plato>> ObtenerTodosAsync() =>
         LeerAsync(
             SelectConCategoria +
             " WHERE p.Disponible=1 ORDER BY c.Nombre, p.Nombre");
 
+    // Consultar plato por ID
     public async Task<Plato?> ObtenerPorIdAsync(int id) =>
         (await LeerAsync(
             SelectConCategoria +
             " WHERE p.Id=@id AND p.Disponible=1",
             ("@id", id))).FirstOrDefault();
 
+    // Consultar platos por categoría
     public Task<List<Plato>> ObtenerPorCategoriaAsync(
         int categoriaId) =>
         LeerAsync(
@@ -109,6 +106,7 @@ public class PlatoRepositorio(IConfiguration config)
             " WHERE p.CategoriaId=@cat AND p.Disponible=1 ORDER BY p.Nombre",
             ("@cat", categoriaId));
 
+    // Método para leer los datos de MySQL
     private async Task<List<Plato>> LeerAsync(
         string sql,
         params (string nombre, object valor)[] parametros)
@@ -137,7 +135,8 @@ public class PlatoRepositorio(IConfiguration config)
                 CategoriaId = dr.GetInt32(4),
                 Categoria = dr.GetString(5),
                 Imagen = dr.IsDBNull(6)
-                    ? null : dr.GetString(6)
+                    ? null : dr.GetString(6),
+                Disponible = 1
             });
         }
 

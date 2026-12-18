@@ -21,33 +21,21 @@ public static class ProductoEndpoints
             Respuestas.Manejar(async () =>
                 Results.Ok(await s.ObtenerPorIdAsync(id))));
 
-        // ********************** Registrar producto con imagen ***************+++
-        // Angular envía los datos y la imagen, el backend verifica que exista una fotografía,
-        // Cloudinary la almacena y devuelve su URL,
-        // y finalmente el backend prepara el plato con todos sus datos para guardarlo en la base de datos.
-
-        /// ============== DETALLE ============
-        /// - [FromForm] PlatoForm form: recibe los datos del plato y la imagen enviada desde Angular.
-        // PlatoServicio s: permite realizar las operaciones necesarias para registrar el plato.
-        // ImagenCloudinaryServicio imagenes: permite comunicarse con Cloudinary para subir imágenes.
-        /// *if (form.Imagen is null): comprueba que el usuario haya seleccionado una imagen; si no, muestra un error.
- // imagenes.SubirAsync(form.Imagen, "platos"): sube la imagen a Cloudinary, dentro de la carpeta llamada platos,y devuelve su URL.
-        /// *var plato = new Plato: crea un nuevo objeto de tipo Plato.
-        ///Nombre, Descripcion, Precio y CategoriaId: asignan los datos recibidos desde Angular.
-        ///Imagen = imagenUrl: guarda en el objeto la URL de la imagen que devuelve Cloudinary.
-
-        grupo.MapPost("/", async (
+        // Registrar producto
+        grupo.MapPost("/", (
             [FromForm] ProductoForm form,
             ProductoServicio s,
             ImagenCloudinaryServicio imagenes) =>
             Respuestas.Manejar(async () =>
             {
-                if (form.Imagen is null)
-                    throw new ArgumentException(
-                        "La imagen es obligatoria al registrar.");
+                // La imagen es opcional.
+                string? imagenUrl = null;
 
-                var imagenUrl = await imagenes.SubirAsync(
-                    form.Imagen, "productos");
+                if (form.Imagen is { Length: > 0 })
+                {
+                    imagenUrl = await imagenes.SubirAsync(
+                        form.Imagen, "productos");
+                }
 
                 var producto = new Productos
                 {
@@ -62,6 +50,7 @@ public static class ProductoEndpoints
                     Estado = true
                 };
 
+                // Registrar en la base de datos.
                 producto.Id = await s.AgregarAsync(producto);
 
                 return Results.Created(
@@ -71,7 +60,7 @@ public static class ProductoEndpoints
             .DisableAntiforgery();
 
         // Actualizar producto
-        grupo.MapPut("/{id:int}", async (
+        grupo.MapPut("/{id:int}", (
             int id,
             [FromForm] ProductoForm form,
             ProductoServicio s,
@@ -80,10 +69,15 @@ public static class ProductoEndpoints
             {
                 var anterior = await s.ObtenerPorIdAsync(id);
 
-                var imagenUrl = form.Imagen is null
-                    ? anterior.Imagen
-                    : await imagenes.SubirAsync(
+                // Si no se selecciona una imagen nueva,
+                // se conserva la imagen anterior.
+                var imagenUrl = anterior.Imagen;
+
+                if (form.Imagen is { Length: > 0 })
+                {
+                    imagenUrl = await imagenes.SubirAsync(
                         form.Imagen, "productos");
+                }
 
                 var producto = new Productos
                 {

@@ -13,8 +13,24 @@ public class MesaServicio(IMesaRepositorio repo)
         ?? throw new KeyNotFoundException(
                $"No existe la mesa {id}.");
 
+    // 19/12/2026: crea o renueva el enlace conservando el número de mesa.
+    public async Task<string> PrepararQrAsync(int id, string origen, bool renovar)
+    {
+        var mesa = await ObtenerAsync(id);
+        if (renovar || string.IsNullOrWhiteSpace(mesa.UrlQr))
+        {
+            var url = new Uri(new Uri(origen), "/menu?mesa=" + mesa.Numero).AbsoluteUri;
+            if (url.Length > 512) throw new ArgumentException("La dirección es demasiado larga.");
+            mesa.UrlQr = url;
+            await repo.GuardarUrlQrAsync(mesa);
+        }
+        return mesa.UrlQr!;
+    }
+
     public async Task<int> CrearAsync(Mesa m)
     {
+        // 19/12/2026: una mesa nueva todavía no tiene enlace de QR.
+        m.UrlQr = null;
         await ValidarAsync(m);
         return await repo.AgregarAsync(m);
     }

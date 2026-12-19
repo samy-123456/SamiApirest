@@ -14,6 +14,9 @@ public class MesaRepositorio(RestauranteContext db)
     public Task<Mesa?> ObtenerPorNumeroAsync(int numero) =>
         db.Mesas.AsNoTracking().FirstOrDefaultAsync(m => m.Numero == numero);
 
+    // 19/12/2026: guarda el enlace del QR en la mesa encontrada.
+    public async Task GuardarUrlQrAsync(Mesa mesa) => await db.SaveChangesAsync();
+
     public Task<Mesa?> ObtenerPorIdAsync(int id) =>
         db.Mesas.FindAsync(id).AsTask();
 

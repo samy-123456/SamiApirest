@@ -33,6 +33,8 @@ public class RestauranteContext(
         });
         // 19/12/2026: limita la nota que se guarda para cocina.
         mb.Entity<Pedido>().Property(p => p.Observacion).HasMaxLength(200);
+        // 19/12/2026: limita el tamaño del enlace guardado para cada mesa.
+        mb.Entity<Mesa>().Property(m => m.UrlQr).HasMaxLength(512);
         mb.Entity<Pedido>()
           .HasMany(p => p.Detalles)
           .WithOne()

@@ -93,7 +93,7 @@ builder.Services.AddCors(o =>
 
   o.AddPolicy("Angular", p => p
 
-    .WithOrigins(origenes.ToArray())
+    .WithOrigins(OrigenesWeb.Listar(builder.Configuration))
 
     .AllowAnyHeader()
 

@@ -80,21 +80,30 @@ builder.Services.AddAuthorizationBuilder()
                            Roles.Mesero, Roles.Cocina))
     .AddPolicy("Mesero",
         p => p.RequireRole(Roles.Mesero))
+    .AddPolicy("CocinaOAdmin", p => p.RequireRole(Roles.Cocina, Roles.Administrador))
     .AddPolicy("Cocina",
         p => p.RequireRole(Roles.Cocina));
 
 // CORS - ANGULAR
+// 19/12/2026: permite también la dirección pública de la carta configurada.
+var origenes = new List<string> { "http://localhost:4200" };
+if (Uri.TryCreate(builder.Configuration["App:UrlMenu"], UriKind.Absolute, out var carta))
+    origenes.Add(carta.GetLeftPart(UriPartial.Authority));
 builder.Services.AddCors(o =>
 
   o.AddPolicy("Angular", p => p
 
-    .WithOrigins("http://localhost:4200")
+    .WithOrigins(origenes.ToArray())
 
     .AllowAnyHeader()
 
     .AllowAnyMethod()));
 
 //CONSTRUCCIÓN DE LA API
+// 19/12/2026: en desarrollo, el QR abre la carta local si no hay otra dirección.
+if (builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(builder.Configuration["App:UrlMenu"]))
+    builder.Configuration["App:UrlMenu"] = "http://localhost:4200/menu";
+
 var app = builder.Build();
 app.UseCors("Angular");
 // Configurar acceso 

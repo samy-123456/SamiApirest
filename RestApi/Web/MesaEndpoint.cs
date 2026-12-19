@@ -1,4 +1,5 @@
-﻿using QRCoder;
+using QRCoder;
+using RestApi.Datos;
 using RestApi.Entidades;
 using RestApi.Negocio;
 
@@ -11,6 +12,15 @@ namespace RestApi.Web;
         {
             var g = app.MapGroup("/mesas").RequireAuthorization("SoloAdmin"); 
 
+            // 19/12/2026: el cliente comprueba el número leído del QR.
+            app.MapGet("/mesas/numero/{numero:int}", (int numero, IMesaRepositorio repo) =>
+                Respuestas.Manejar(async () =>
+                {
+                    var mesa = await repo.ObtenerPorNumeroAsync(numero);
+                    if (mesa is null) throw new KeyNotFoundException("La mesa no existe.");
+                    return Results.Ok(new { mesa.Numero });
+                }));
+
             g.MapGet("", async (MesaServicio s) =>
                 Results.Ok(await s.ListarAsync()));
 
@@ -21,6 +31,8 @@ namespace RestApi.Web;
             g.MapPost("", (Mesa m, MesaServicio s) =>
                 Respuestas.Manejar(async () =>
                 {
+                    // 19/12/2026: una mesa nueva siempre recibe su propio identificador.
+                    m.Id = 0;
                     m.Id = await s.CrearAsync(m);
                     return Results.Created($"/mesas/{m.Id}", m);
                 }));
@@ -42,7 +54,14 @@ namespace RestApi.Web;
     Respuestas.Manejar(async () =>
     {
         var mesa = await s.ObtenerAsync(id);            // 404 si no existe
-        var url = $"{cfg["App:UrlMenu"]}?mesa={mesa.Numero}";
+        // 19/12/2026: el QR abre la carta configurada para el cliente.
+        var menu = cfg["App:UrlMenu"];
+        if (!Uri.TryCreate(menu, UriKind.Absolute, out var destino) ||
+            (destino.Scheme != "https" && destino.Scheme != "http"))
+            throw new InvalidOperationException("Configura App__UrlMenu con la dirección de la carta.");
+        var enlace = new UriBuilder(destino);
+        enlace.Query = "mesa=" + mesa.Numero;
+        var url = enlace.Uri.AbsoluteUri;
 
         using var gen = new QRCodeGenerator();
         using var datos = gen.CreateQrCode(url, QRCodeGenerator.ECCLevel.Q);

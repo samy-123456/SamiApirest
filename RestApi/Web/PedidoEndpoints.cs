@@ -12,26 +12,9 @@ public static class PedidoEndpoints
         app.MapPost("/pedidos", (NuevoPedido nuevoPedido, PedidoServicio s) =>
             Respuestas.Manejar(async () =>
             {
-                // Mapear DTO a entidad Pedido
-                var pedido = new Pedido
-                {
-                    MesaId = nuevoPedido.MesaNumero,
-                    Estado = "Pendiente",
-                    Detalles = nuevoPedido.Items?.Select(item => new DetallePedido
-                    {
-                        PlatoId = item.PlatoId,
-                        Cantidad = item.Cantidad,
-                        PrecioUnitario = 0 // Se obtendría del plato en la BD
-                    }).ToList() ?? []
-                };
-
-                var id = await s.CrearAsync(pedido);
-                return Results.Created($"/pedidos/{id}", new PedidoDto(
-                    id,
-                    nuevoPedido.MesaNumero,
-                    "Pendiente",
-                    0 // Total se calcularía luego
-                ));
+                // 19/12/2026: el servicio valida la mesa y prepara el total.
+                var pedido = await s.CrearAsync(nuevoPedido);
+                return Results.Created($"/pedidos/{pedido.Id}", pedido);
             }))
             .WithName("CrearPedido")
             .WithOpenApi()
@@ -74,6 +57,7 @@ public static class PedidoEndpoints
                 var pedido = await s.ObtenerAsync(id);
                 return Results.Ok(pedido);
             }))
+            .RequireAuthorization("CocinaOAdmin")
             .WithName("AvanzarEstado")
             .WithOpenApi();
 
@@ -85,6 +69,7 @@ public static class PedidoEndpoints
                 await s.ActualizarAsync(p);
                 return Results.Ok(p);
             }))
+            .RequireAuthorization("SoloAdmin")
             .WithName("ActualizarPedido")
             .WithOpenApi();
 
@@ -95,6 +80,7 @@ public static class PedidoEndpoints
                 await s.EliminarAsync(id);
                 return Results.NoContent();
             }))
+            .RequireAuthorization("SoloAdmin")
             .WithName("EliminarPedido")
             .WithOpenApi();
     }

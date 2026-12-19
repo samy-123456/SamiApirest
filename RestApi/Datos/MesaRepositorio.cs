@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RestApi.Entidades;
 
 namespace RestApi.Datos;
@@ -9,6 +9,10 @@ public class MesaRepositorio(RestauranteContext db)
     public Task<List<Mesa>> ObtenerTodasAsync() =>
         db.Mesas.AsNoTracking()
           .OrderBy(m => m.Numero).ToListAsync();
+
+    // 19/12/2026: busca el número visible de la mesa.
+    public Task<Mesa?> ObtenerPorNumeroAsync(int numero) =>
+        db.Mesas.AsNoTracking().FirstOrDefaultAsync(m => m.Numero == numero);
 
     public Task<Mesa?> ObtenerPorIdAsync(int id) =>
         db.Mesas.FindAsync(id).AsTask();

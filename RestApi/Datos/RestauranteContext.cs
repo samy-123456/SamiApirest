@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RestApi.Entidades;
 
 namespace RestApi.Datos;
@@ -26,9 +26,13 @@ public class RestauranteContext(
         mb.Entity<DetallePedido>(e =>
         {
             e.ToTable("DetallesPedido");   // nombre real
+            // 19/12/2026: relaciona cada detalle con el plato del menú.
+            e.HasOne(d => d.Plato).WithMany().HasForeignKey(d => d.PlatoId);
             e.Property(d => d.PrecioUnitario)
              .HasPrecision(10, 2);
         });
+        // 19/12/2026: limita la nota que se guarda para cocina.
+        mb.Entity<Pedido>().Property(p => p.Observacion).HasMaxLength(200);
         mb.Entity<Pedido>()
           .HasMany(p => p.Detalles)
           .WithOne()

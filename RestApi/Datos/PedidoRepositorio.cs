@@ -7,15 +7,21 @@ public class PedidoRepositorio(RestauranteContext db)
  : IPedidoRepositorio
 {
     public Task<List<Pedido>> ObtenerTodasAsync() =>
-        db.Pedidos.AsNoTracking()
+        // 19/12/2026: trae la mesa y los platos para el panel de cocina.
+        db.Pedidos.IgnoreQueryFilters().AsNoTracking()
+          .Include(p => p.Mesa).Include(p => p.Detalles).ThenInclude(d => d.Plato)
           .OrderByDescending(p => p.Fecha).ToListAsync();
 
     public Task<Pedido?> ObtenerPorIdAsync(int id) =>
-        db.Pedidos.Include(p => p.Detalles)
+        // 19/12/2026: incluye los datos que necesita el detalle del pedido.
+        db.Pedidos.IgnoreQueryFilters().Include(p => p.Mesa)
+                  .Include(p => p.Detalles).ThenInclude(d => d.Plato)
                   .FirstOrDefaultAsync(p => p.Id == id);
 
     public Task<List<Pedido>> ObtenerPorMesaAsync(int mesaId) =>
-        db.Pedidos.AsNoTracking()
+        // 19/12/2026: incluye los datos del pedido filtrado por mesa.
+        db.Pedidos.IgnoreQueryFilters().AsNoTracking().Include(p => p.Mesa)
+          .Include(p => p.Detalles).ThenInclude(d => d.Plato)
                   .Where(p => p.MesaId == mesaId)
                   .OrderByDescending(p => p.Fecha)
                   .ToListAsync();

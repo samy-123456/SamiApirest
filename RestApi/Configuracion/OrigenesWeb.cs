@@ -5,7 +5,7 @@ public static class OrigenesWeb
     // 19/12/2026: solo permite direcciones concretas del restaurante.
     public static string[] Listar(IConfiguration config)
     {
-        var origenes = new List<string> { "http://localhost:4200" };
+        var origenes = new List<string> { "http://localhost:4200", "https://apetecible.netlify.app" };
         var direcciones = config.GetSection("App:AllowedOrigins").Get<string[]>() ?? [];
         foreach (var valor in direcciones.Append(config["App:UrlMenu"]))
         {

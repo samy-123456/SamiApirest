@@ -23,3 +23,4 @@ public class UsuarioRepositorio(RestauranteContext db)
         await db.SaveChangesAsync();
     }
 }
+

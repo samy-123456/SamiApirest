@@ -28,6 +28,8 @@ public class ProductoForm
     public decimal PrecioCompra { get; set; }
     public int Stock { get; set; }
     public DateTime? FechaCaducidad { get; set; }
+    // Nuevo campo para recibir el estado desde Angular.
+    public bool Estado { get; set; } = true;
 
     // IFormFile representa el archivo que llega desde Angular.
     public IFormFile? Imagen { get; set; }

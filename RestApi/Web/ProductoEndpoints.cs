@@ -90,7 +90,7 @@ public static class ProductoEndpoints
                     Stock = form.Stock,
                     FechaCaducidad = form.FechaCaducidad,
                     Imagen = imagenUrl,
-                    Estado = anterior.Estado
+                    Estado = form.Estado
                 };
 
                 await s.ActualizarAsync(producto);
@@ -111,3 +111,4 @@ public static class ProductoEndpoints
             .RequireAuthorization("SoloAdmin");
     }
 }
+
